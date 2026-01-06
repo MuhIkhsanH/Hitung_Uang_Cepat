@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Uang</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .display-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .total-display {
+            font-size: 36px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        .formula-display {
+            height: auto;
+            min-height: 50px;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(34, 197, 94, 0.3);
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #22c55e;
+            word-break: break-word;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .formula-display.hidden {
+            display: none;
+        }
+
+        .buttons-grid {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .row {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .btn {
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-selected {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn-control {
+            flex: 1;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-undo {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: white;
+        }
+
+        .btn-undo:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+        }
+
+        .btn-undo:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .history {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            min-height: 50px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-title {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .history-item {
+            font-size: 14px;
+            color: #333;
+            padding: 5px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .empty-history {
+            color: #999;
+            font-style: italic;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Kalkulator Uang</h1>
+            <p style="color: #666; font-size: 14px;">Pilih nominal dan lihat formulanya</p>
+        </div>
+
+        <div class="display">
+            <div class="display-label">Total</div>
+            <div class="total-display" id="totalDisplay">Rp 0</div>
+            <div class="formula-display hidden" id="formulaDisplay"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-control btn-undo" id="undoBtn" onclick="undo()" disabled>↶ Undo</button>
+            <button class="btn-control btn-reset" onclick="reset()">🔄 Reset</button>
+        </div>
+
+        <div class="history">
+            <div class="history-title">RIWAYAT</div>
+            <div id="historyList">
+                <div class="empty-history">Belum ada riwayat</div>
+            </div>
+        </div>
+
+        <div class="buttons-grid" id="buttonsContainer"></div>
+
+        <div class="footer">
+            <p>Klik tombol untuk menambah</p>
+        </div>
+    </div>
+
+    <script>
+        const nominations = [500, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 20000, 50000, 100000];
+        let total = 0;
+        let tempSum = 0;
+        let history = [];
+        let formulaTimeout;
+        const STORAGE_KEY = 'money-calc-data';
+
+        function formatRupiah(value) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(value);
+        }
+
+        function createButtonsGrid() {
+            const container = document.getElementById('buttonsContainer');
+            
+            for (let i = 0; i < nominations.length; i += 3) {
+                const row = document.createElement('div');
+                row.className = 'row';
+                
+                for (let j = 0; j < 3 && i + j < nominations.length; j++) {
+                    const nom = nominations[i + j];
+                    const btn = document.createElement('button');
+                    btn.className = 'btn';
+                    btn.textContent = 'Rp ' + nom.toLocaleString('id-ID');
+                    btn.onclick = () => addAmount(nom, btn);
+                    row.appendChild(btn);
+                }
+                
+                container.appendChild(row);
+            }
+        }
+
+        function addAmount(amount, btn) {
+            // Tambah ke tempSum
+            tempSum += amount;
+            history.push(amount);
+            
+            // Update formula display
+            updateFormula();
+            highlightButton(btn);
+            
+            // Clear timeout sebelumnya
+            clearTimeout(formulaTimeout);
+            
+            // Setelah 2 detik, pindahkan tempSum ke total
+            formulaTimeout = setTimeout(() => {
+                total = total + tempSum;
+                tempSum = 0;
+                updateDisplay();
+                resetButtonHighlights();
+                saveData();
+            }, 2000);
+        }
+
+        function updateFormula() {
+            const formulaDisplay = document.getElementById('formulaDisplay');
+            const tempHistory = history.slice(-1 * Object.keys(history).length);
+            
+            // Buat formula string
+            let formulaStr = formatRupiah(total);
+            if (tempSum > 0) {
+                formulaStr += ' + ' + formatRupiah(tempSum);
+            }
+            
+            formulaDisplay.textContent = formulaStr;
+            formulaDisplay.classList.remove('hidden');
+        }
+
+        function highlightButton(btn) {
+            document.querySelectorAll('.btn').forEach(b => b.classList.remove('btn-selected'));
+            btn.classList.add('btn-selected');
+        }
+
+        function resetButtonHighlights() {
+            document.querySelectorAll('.btn').forEach(b => b.classList.remove('btn-selected'));
+            document.getElementById('formulaDisplay').classList.add('hidden');
+            document.getElementById('formulaDisplay').textContent = '';
+        }
+
+        function updateDisplay() {
+            document.getElementById('totalDisplay').textContent = formatRupiah(total);
+            updateHistory();
+            document.getElementById('undoBtn').disabled = history.length === 0;
+        }
+
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="empty-history">Belum ada riwayat</div>';
+                return;
+            }
+            
+            historyList.innerHTML = history.map((item, idx) => 
+                `<div class="history-item">${idx + 1}. +${formatRupiah(item)}</div>`
+            ).join('');
+        }
+
+        function saveData() {
+            const data = {
+                total: total,
+                history: history,
+                timestamp: Date.now()
+            };
+            try {
+                if (window.storage && window.storage.set) {
+                    window.storage.set(STORAGE_KEY, JSON.stringify(data));
+                }
+            } catch (e) {
+                console.log('Storage error:', e);
+            }
+        }
+
+        async function loadData() {
+            try {
+                if (window.storage && window.storage.get) {
+                    const result = await window.storage.get(STORAGE_KEY);
+                    if (result && result.value) {
+                        const data = JSON.parse(result.value);
+                        total = data.total || 0;
+                        history = data.history || [];
+                        updateDisplay();
+                    }
+                }
+            } catch (e) {
+                console.log('Load error:', e);
+            }
+        }
+
+        function undo() {
+            if (history.length > 0) {
+                const lastAmount = history.pop();
+                total = total - lastAmount;
+                tempSum = 0;
+                resetButtonHighlights();
+                clearTimeout(formulaTimeout);
+                updateDisplay();
+                saveData();
+            }
+        }
+
+        function reset() {
+            total = 0;
+            tempSum = 0;
+            history = [];
+            resetButtonHighlights();
+            clearTimeout(formulaTimeout);
+            updateDisplay();
+            saveData();
+        }
+
+        // Initialize
+        createButtonsGrid();
+        loadData();
+    </script>
+</body>
+</html>
